@@ -1,12 +1,13 @@
 # Changelog
 
-## v0.1.1 — 2026-10-28
+## [2.0.0] - 2026-12-02
 
-- Replace the simple cover with an English-only Monk Fruit Doctor team illustration.
-- Make the README cover and company website links clickable while preserving local worksheet state.
+## Highlights
 
-## v0.1.0 — 2026-10-27
+- Single-SKU uniform grid, mixed-SKU one-carton trial, and Recommend Optimal Carton tab scanning outer-to-inner corrugated cartons.
+- Outer-dimension to inner-dimension auto deduction by wall thickness plus Carton Presets and OEM incoming handoffs.
+- Interactive pointer-drag 3D SVG viewer with quick Iso/Front/Top pills, layer/SKU highlight filters, JSON/CSV export, and direct Container Loading handoff.
+- Unified Hengliyuan v2.0 design system, mobile sticky result summary bar, JSON/CSV local project persistence, and cross-tool workflow handoffs.
+- Upgraded standalone shell with 7-tool suite switcher, EN / 中文 toggle, interactive inquiry summary dialog, and offline PWA support (`manifest.webmanifest` + `sw.js`).
+- Verified locally with unit tests, release security/provenance gate, production Vite build, and headless Chromium QA across desktop (1440px) and mobile (390px).
 
-- Extracted measured packs to a 3d carton plan as an independent project.
-- Preserved customer-entered inputs, calculation limits and company-template PDF.
-- Added Pages subdirectory handling, documentation, community files and release checks.

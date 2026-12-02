@@ -1,3 +1,4 @@
+import { projectTranslator } from "./project-tools-locale.mjs";
 import { pack3D, RotationType } from "binpackingjs/3d";
 import { pack2D } from "binpackingjs/2d";
 export const rotationLabels = { fixed: "Fixed orientation", upright: "Keep upright; rotate base", any: "Allow all six orientations" };
@@ -105,17 +106,106 @@ export function calculatePacking(data = {}) {
     aboveFloor: data.mode === "grid" ? Math.max(0, packed - grid.cells[0] * grid.cells[2]) : placements.filter(p => p.position[1] > 0).length } };
 }
 
-export function packingReport(r) {
-  const n = packingNumber, kg = v => v === null ? "To confirm" : `${n(v)} kg`;
-  const lines = ["HENGLIYUAN — CARTON PLANNING WORKSHEET", "Customer-entered preliminary geometry. Not an approved packing instruction or freight quotation.", "", `Project: ${r.project || "Not named"}`, `Mode: ${r.mode === "grid" ? "Single-SKU regular grid" : "One-carton mixed heuristic trial"}`, `Layer rule: ${layerLabels[r.layers]}`, `Usable inside L × W × H: ${n(r.bin[0])} × ${n(r.bin[2])} × ${n(r.bin[1])} mm`, `Outside L × W × H: ${r.outer ? [r.outer[0], r.outer[2], r.outer[1]].map(n).join(" × ") + " mm" : "To confirm"}`, `Carton + packing-material tare: ${kg(r.tare)}`, `Maximum carton gross mass: ${kg(r.limit)}`, `Weight check: ${r.limit === null ? "GEOMETRY ONLY — no gross limit checked" : "Checked against entered unit masses, tare and gross limit"}`, "", "UNITS / RETAIL PACKS"];
-  for (const item of r.items) lines.push(`${item.name}: outside L × W × H ${[item.d[0], item.d[2], item.d[1]].map(n).join(" × ")} mm; packaged unit gross ${kg(item.mass)}; ${rotationLabels[item.rotation]}`, `In this carton: ${n(item.packed)}${item.remaining === null ? "" : `; requested in trial: ${n(item.quantity)}; not included: ${n(item.remaining)}`}`);
-  lines.push("", `Planned units in carton: ${n(r.packed)}`, `Bounding-box space used: ${n(r.utilization)}%`, `Packed units mass: ${kg(r.unitMass)}`, `Planned carton gross: ${kg(r.gross)}`, `Above-floor units: ${n(r.aboveFloor)}; load-bearing support not validated.`);
-  if (r.grid) lines.push(`Uniform grid L × W × H cells: ${[r.grid.cells[0], r.grid.cells[2], r.grid.cells[1]].map(n).join(" × ")}; selected unit orientation L × W × H: ${[r.grid.d[0], r.grid.d[2], r.grid.d[1]].map(n).join(" × ")} mm. Weight limits can leave cells empty.`, "", "ORDER PROJECTION", `Order units: ${r.order === null ? "To confirm" : n(r.order)}`, `Estimated cartons: ${r.cartons === null ? "To confirm" : n(r.cartons)}`, `Final carton units: ${r.finalCount === null ? "To confirm" : n(r.finalCount)}`, `Final carton gross: ${kg(r.finalGross)}`, `Estimated shipment outside volume: ${r.shipmentCbm === null ? "To confirm" : n(r.shipmentCbm) + " m³"}`);
+export function packingReport(r, languageCode = "EN") {
+  const tr = projectTranslator(languageCode);
+  const n = packingNumber, kg = v => v === null ? tr("To confirm") : tr`${n(v)} kg`;
+  const lines = [tr("HENGLIYUAN — CARTON PLANNING WORKSHEET"), tr("Customer-entered preliminary geometry. Not an approved packing instruction or freight quotation."), "", tr`Project: ${r.project || tr("Not named")}`, tr`Mode: ${r.mode === "grid" ? tr("Single-SKU regular grid") : tr("One-carton mixed heuristic trial")}`, tr`Layer rule: ${tr(layerLabels[r.layers])}`, tr`Usable inside L × W × H: ${n(r.bin[0])} × ${n(r.bin[2])} × ${n(r.bin[1])} mm`, tr`Outside L × W × H: ${r.outer ? [r.outer[0], r.outer[2], r.outer[1]].map(n).join(" × ") + " mm" : tr("To confirm")}`, tr`Carton + packing-material tare: ${kg(r.tare)}`, tr`Maximum carton gross mass: ${kg(r.limit)}`, tr`Weight check: ${r.limit === null ? tr("GEOMETRY ONLY — no gross limit checked") : tr("Checked against entered unit masses, tare and gross limit")}`, "", tr("UNITS / RETAIL PACKS")];
+  for (const item of r.items) lines.push(tr`${item.name}: outside L × W × H ${[item.d[0], item.d[2], item.d[1]].map(n).join(" × ")} mm; packaged unit gross ${kg(item.mass)}; ${tr(rotationLabels[item.rotation])}`, tr`In this carton: ${n(item.packed)}${item.remaining === null ? "" : tr`; requested in trial: ${n(item.quantity)}; not included: ${n(item.remaining)}`}`);
+  lines.push("", tr`Planned units in carton: ${n(r.packed)}`, tr`Bounding-box space used: ${n(r.utilization)}%`, tr`Packed units mass: ${kg(r.unitMass)}`, tr`Planned carton gross: ${kg(r.gross)}`, tr`Above-floor units: ${n(r.aboveFloor)}; load-bearing support not validated.`);
+  if (r.grid) lines.push(tr`Uniform grid L × W × H cells: ${[r.grid.cells[0], r.grid.cells[2], r.grid.cells[1]].map(n).join(" × ")}; selected unit orientation L × W × H: ${[r.grid.d[0], r.grid.d[2], r.grid.d[1]].map(n).join(" × ")} mm. Weight limits can leave cells empty.`, "", tr("ORDER PROJECTION"), tr`Order units: ${r.order === null ? tr("To confirm") : n(r.order)}`, tr`Estimated cartons: ${r.cartons === null ? tr("To confirm") : n(r.cartons)}`, tr`Final carton units: ${r.finalCount === null ? tr("To confirm") : n(r.finalCount)}`, tr`Final carton gross: ${kg(r.finalGross)}`, tr`Estimated shipment outside volume: ${r.shipmentCbm === null ? tr("To confirm") : n(r.shipmentCbm) + tr(" m³")}`);
   else {
-    lines.push("No order-level carton count is extrapolated from this mixed trial. Unplaced units may fit in another arrangement; this is not an optimality result.", "", "MIXED TRIAL LAYERS");
-    for (const height of [...new Set(r.placements.map(p => p.position[1]))].sort((a,b) => a-b)) lines.push(`Bottom at ${n(height)} mm: ` + r.items.map((item,index) => `${item.name} ${r.placements.filter(p=>p.position[1]===height&&p.sku===index).length}`).join("; "));
+    lines.push(tr("No order-level carton count is extrapolated from this mixed trial. Unplaced units may fit in another arrangement; this is not an optimality result."), "", tr("MIXED TRIAL LAYERS"));
+    for (const height of [...new Set(r.placements.map(p => p.position[1]))].sort((a,b) => a-b)) lines.push(tr`Bottom at ${n(height)} mm: ` + r.items.map((item,index) => tr`${item.name} ${r.placements.filter(p=>p.position[1]===height&&p.sku===index).length}`).join("; "));
   }
-  if (r.visualTruncated) lines.push(`The illustration shows the first ${r.placements.length} of ${n(r.packed)} units. The numerical grid uses all planned units.`);
-  lines.push("", "REVIEW BEFORE PACKING", "Dimensions must already allow for liners, dividers, cushioning, closures and actual filled-pack shape. Tare must include the entered carton's packing materials. No additional allowances have been added.", "Confirm physical fit, load support, carton strength, weight distribution, closures, handling and actual packed gross mass. Cylindrical nesting and flexible-pack compression are not modeled.", "Floor-only mixed trials use one chosen orientation per SKU; other orientation or weight-limited arrangements can differ. Grid trials compare uniform orientations only.", "Pallets, containers, shipping rates and carton costs require separate confirmation. No company price, stock or production capability is inferred.", `Customer notes: ${r.notes || "Not recorded"}`, "Nothing has been submitted. Entries clear on refresh; save your record first.");
+  if (r.visualTruncated) lines.push(tr`The illustration shows the first ${r.placements.length} of ${n(r.packed)} units. The numerical grid uses all planned units.`);
+  lines.push("", tr("REVIEW BEFORE PACKING"), tr("Dimensions must already allow for liners, dividers, cushioning, closures and actual filled-pack shape. Tare must include the entered carton's packing materials. No additional allowances have been added."), tr("Confirm physical fit, load support, carton strength, weight distribution, closures, handling and actual packed gross mass. Cylindrical nesting and flexible-pack compression are not modeled."), tr("Pallets, containers, shipping rates and carton costs require separate confirmation. No company price, stock or production capability is inferred."), tr`Customer notes: ${r.notes || tr("Not recorded")}`, tr("Nothing has been submitted. Entries clear on refresh; save your record first."));
   return lines.join("\n");
+}
+
+export const CARTON_PRESETS = [
+  {
+    id: "pouch-454g-x12",
+    label: "454 g Pouch × 12 Master Carton",
+    labelZh: "454 g 零售袋（12 袋/箱）",
+    labelJa: "454 g パウチ × 12本入ケース",
+    layers: "stack",
+    order: "1200",
+    carton: { length: "400", width: "300", height: "255", tare: "0.45", limit: "12", outerLength: "412", outerWidth: "312", outerHeight: "267" },
+    items: [{ name: "454g Monk Fruit Pouch", length: "130", width: "95", height: "230", mass: "0.48", rotation: "upright", quantity: "12" }],
+  },
+  {
+    id: "stick-box-x24",
+    label: "5 g × 30 Stick Box × 24",
+    labelZh: "5 g×30 条装盒（24 盒/箱）",
+    labelJa: "5 g×30本 スティック箱 × 24箱",
+    layers: "stack",
+    order: "2400",
+    carton: { length: "420", width: "320", height: "260", tare: "0.55", limit: "15", outerLength: "432", outerWidth: "332", outerHeight: "272" },
+    items: [{ name: "150g Stick Retail Box", length: "102", width: "78", height: "125", mass: "0.19", rotation: "upright", quantity: "24" }],
+  },
+];
+
+export function innerFromOuter(outerL, outerW, outerH, wallMm = 6) {
+  const l = Number(outerL), w = Number(outerW), h = Number(outerH), t = Number(wallMm);
+  if (![l, w, h, t].every(Number.isFinite) || t < 0 || l <= 2 * t || w <= 2 * t || h <= 2 * t) return null;
+  return {
+    length: Number((l - 2 * t).toFixed(2)),
+    width: Number((w - 2 * t).toFixed(2)),
+    height: Number((h - 2 * t).toFixed(2)),
+  };
+}
+
+export function recommendCartonSizes(itemDims, targetCount, rotation = "upright", maxLayers = null, wallMm = 6) {
+  const [l, w, h] = [Number(itemDims?.length), Number(itemDims?.width), Number(itemDims?.height)];
+  const count = Number(targetCount);
+  const wall = Number(wallMm);
+  if (![l, w, h].every(v => Number.isFinite(v) && v > 0) || !Number.isSafeInteger(count) || count < 1 || count > 200 || !Number.isFinite(wall) || wall < 0) {
+    return [];
+  }
+  const unitOrientations = rotation === "fixed" ? [[l, w, h]] : rotation === "upright" ? [[l, w, h], [w, l, h]] : [[l, w, h], [w, l, h], [l, h, w], [h, l, w], [w, h, l], [h, w, l]];
+  const candidates = [];
+  const seen = new Set();
+  for (let nx = 1; nx <= count; nx++) {
+    if (count % nx !== 0) continue;
+    const rem = count / nx;
+    for (let ny = 1; ny <= rem; ny++) {
+      if (rem % ny !== 0) continue;
+      const nz = rem / ny;
+      if (maxLayers && nz > maxLayers) continue;
+      for (const [ul, uw, uh] of unitOrientations) {
+        const innerL = Number((nx * ul).toFixed(2));
+        const innerW = Number((ny * uw).toFixed(2));
+        const innerH = Number((nz * uh).toFixed(2));
+        const outerL = Number((innerL + 2 * wall).toFixed(2));
+        const outerW = Number((innerW + 2 * wall).toFixed(2));
+        const outerH = Number((innerH + 2 * wall).toFixed(2));
+        const dimsSorted = [outerL, outerW, outerH].sort((a, b) => b - a);
+        const key = `${outerL}x${outerW}x${outerH}`;
+        if (seen.has(key) || dimsSorted[0] > 900) continue;
+        seen.add(key);
+        const aspect = dimsSorted[0] / Math.max(1, dimsSorted[2]);
+        const eurFit = Math.max(
+          Math.floor(1200 / outerL) * Math.floor(800 / outerW),
+          Math.floor(1200 / outerW) * Math.floor(800 / outerL)
+        );
+        const usFit = Math.max(
+          Math.floor(1200 / outerL) * Math.floor(1000 / outerW),
+          Math.floor(1200 / outerW) * Math.floor(1000 / outerL)
+        );
+        const eurAreaEff = (eurFit * outerL * outerW) / (1200 * 800);
+        const score = eurAreaEff * 100 - Math.abs(aspect - 1.5) * 8;
+        candidates.push({
+          grid: [nx, ny, nz],
+          inner: { length: innerL, width: innerW, height: innerH },
+          outer: { length: outerL, width: outerW, height: outerH },
+          outerCbm: (outerL * outerW * outerH) / 1e9,
+          eurPerLayer: eurFit,
+          usPerLayer: usFit,
+          aspect: Number(aspect.toFixed(2)),
+          score,
+        });
+      }
+    }
+  }
+  return candidates.sort((a, b) => b.score - a.score).slice(0, 5);
 }

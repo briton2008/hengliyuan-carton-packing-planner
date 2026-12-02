@@ -1,0 +1,17 @@
+{
+  "name": "Hengliyuan Carton Packing Planner",
+  "short_name": "Measured packs to 3D carton plan",
+  "description": "Plan single-SKU carton grids, mixed one-carton trials, or optimal outer carton recommendations with outer/inner wall tolerance, pointer-drag 3D isometric preview, and container handoff.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f3",
+  "theme_color": "#063b33",
+  "icons": [
+    {
+      "src": "./assets/team-cover-en.png",
+      "sizes": "1280x640",
+      "type": "image/png"
+    }
+  ]
+}

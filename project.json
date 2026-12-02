@@ -1,23 +1,25 @@
 {
   "repo": "hengliyuan-carton-packing-planner",
   "title": "Hengliyuan Carton Packing Planner",
-  "short": "Measured packs to a 3D carton plan",
+  "short": "Measured packs to 3D carton plan",
   "slug": "carton-packing-planner",
   "component": "carton-packing",
-  "description": "Plan single-SKU cartons or a mixed single-carton trial from measured packs, with interactive 3D and PDF.",
+  "version": "2.0.0",
+  "description": "Plan single-SKU carton grids, mixed one-carton trials, or optimal outer carton recommendations with outer/inner wall tolerance, pointer-drag 3D isometric preview, and container handoff.",
   "features": [
-    "Single-SKU uniform orientation grids, optional order cartons and final carton.",
-    "Mixed one-carton trial with unplaced counts; no order-level extrapolation.",
-    "Customer-selected orientation/layers, optional measured gross limit, 3D angle/layer/SKU views and company PDF."
+    "Single-SKU uniform grid, mixed-SKU one-carton trial, and Recommend Optimal Carton tab scanning outer-to-inner corrugated cartons.",
+    "Outer-dimension to inner-dimension auto deduction by wall thickness plus Carton Presets and OEM incoming handoffs.",
+    "Interactive pointer-drag 3D SVG viewer with quick Iso/Front/Top pills, layer/SKU highlight filters, JSON/CSV export, and direct Container Loading handoff."
   ],
-  "limit": "Rectangular-envelope heuristics do not prove global optimality, physical support, carton strength, safe handling, pallet or container suitability.",
+  "limit": "Rectangular-envelope geometric heuristic only; does not validate drop-test compression, dividers, or stacking crush limits.",
   "topics": [
     "bin-packing",
     "3d-visualization",
-    "packaging",
+    "carton-packing",
     "logistics",
     "react",
     "vite",
+    "pwa",
     "open-source"
   ]
 }
